@@ -11,6 +11,10 @@ iris = load_iris()
 #y = iris.target     #target labels (0, 1, 2) are stored separately (5th column, 3 species in total)
 iris_sample = iris.data       #get a 2D array from iris (150 rows x 4 columns)
 
+###mnist dataset setup
+mnist = fetch_openml("mnist_784", version=1, as_frame=False, parser="liac-arff")
+mnist_dataset = (mnist.data.astype(np.float64)) / 255.0     #normalization [0,1] (pixels in 0-255 range)
+mnist_sample = mnist_dataset[:784]      #getting the first n rows (to not get all 70k rows, rather 784x784)
 
 def gen_gauss_matrix(original_dim, target_dim, random_state=None):
     #gaussiann distribution's spread equation (for gaussian random projection)
@@ -69,14 +73,27 @@ def random_projection_funct(X, target_dim, random_state=None):
 if __name__ == "__main__":      #issued on direct execution
 
     target_dim_iris = 1
+    target_dim_mnist = 40
     rand_state = 42
 
     projected_data = random_projection_funct(iris_sample, target_dim=target_dim_iris, random_state=rand_state)
-    print("\n--- Projected Data ---")
-    for row in projected_data:
+    print("\n--- Projected Data (Iris)---")
+    for row in projected_data[:10]:
             print([round(v, 5) for v in row])
 
-    sklearn_result = random_projection.GaussianRandomProjection(n_components=target_dim_iris,
+    sklearn_result_I = random_projection.GaussianRandomProjection(n_components=target_dim_iris,
                                                                   random_state=rand_state).fit_transform(iris_sample)
-    print("\n--- Scikit-Learn Result ---")
-    print(np.round(sklearn_result, 5))
+    print("\n--- Scikit-Learn Result (Iris)---")
+    print(np.round(sklearn_result_I[:10], 5))   #same rounding and number of rows as 'projected data'
+
+    projected_data = random_projection_funct(mnist_sample, target_dim=target_dim_mnist, random_state=rand_state)
+
+    print("\n--- Projected Data (MNIST)---")
+    for row in projected_data[:10]:
+        print([round(v, 5) for v in row])
+
+    print("\n--- Scikit-Learn Result (MNIST)---")
+    sklearn_result_M = random_projection.GaussianRandomProjection(n_components=target_dim_mnist,
+                                                                  random_state=rand_state).fit_transform(mnist_sample)
+    print(np.round(sklearn_result_M[:10], 5))
+    print('\n')
