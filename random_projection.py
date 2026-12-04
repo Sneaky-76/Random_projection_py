@@ -1,0 +1,55 @@
+import numpy as np
+
+def gen_gauss_matrix(original_dim, target_dim, random_state=None):
+    #gaussiann distribution's spread equation (for gaussian random projection)
+    scale = 1.0 / np.sqrt(target_dim)
+
+    #using numpy's randomstate to match scikit-learn's exact sequence
+    rng = np.random.RandomState(random_state)
+
+    #sklearn generates a matrix of shape (target_dim, original_dim)
+    #sample it using rng.normal and convert it to a python list
+    #loc - center of the distrib, scale - deviation of distrib, size - output shape (t_dim*o_dim)
+    raw_weights = rng.normal(loc=0.0, scale=scale, size=(target_dim, original_dim))
+
+    #transposition, so shape is (original_dim, target_dim) to fit python matmul dimention (X fits W)
+    #X = (n_samples, o_dim) [e.g. (150,4) with iris], R = (o_dim, t_dim) [e.g. (4, n)] and n = t_dim
+    matrix = raw_weights.T.tolist()
+    #m2 = np.transpose(raw_weights).tolist()
+    #print(m2)
+    return matrix
+
+def matr_mult(X, R):                #X - the original (n_samples, o_dim), as (150,4); R - (o_dim, t_dim)
+    n_samples = len(X)              #get the number of rows (data points, 150 for iris)
+    original_dim = len(X[0])        #columns of X (o_dim)
+    target_dim = len(R[0])          #columns of R (t_dim)
+
+    #creating a 2D array for results, for now filled with 0.0 (since X*R: col = t_dim, row = n_samples)
+    #for every row element, fill it with 0.0, with the amount of columns there is. n_samples runs once
+    #per row, while t_dim does once per column
+    result = [[0.0 for _ in range(target_dim)] for _ in range(n_samples)]
+
+    for i in range(n_samples):
+        for j in range(target_dim):
+            total = 0.0                     #to reset every 2D array cell (previous one got 'result' assigned)
+            for k in range(original_dim):
+                total += X[i][k] * R[k][j]  #prev. mentioned multiplication + accumulation for result
+            result[i][j] = total            #assign the mult+acc value to a cell
+
+    return result                           #return the modified array
+
+
+def random_projection_funct(X, target_dim, random_state=None):
+    #if the list is multidimensional, homogeneous array of fixed-size items
+    if isinstance(X, np.ndarray):
+        X = X.tolist()  #since its an 'np' object, we also group using np-specific methods
+
+    #safeguard - if a 1D list is passed, wrap it into a 2D list
+    if len(X) > 0 and not isinstance(X[0], (list, tuple)):  #if the 1st element is not a list or a tuple
+        X = [X]         #wrap it like a 2D list
+
+    original_dim = len(X[0])
+    random_matrix = gen_gauss_matrix(original_dim, target_dim, random_state=random_state)   #generating R matrix
+    x_projected = matr_mult(X, random_matrix)
+
+    return x_projected      #return the result of multiplication (n_samples, o_dim) -> (n_samples, t_dim)
