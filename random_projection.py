@@ -1,4 +1,16 @@
+###regular imports
 import numpy as np
+
+###specific imports (sklearn mostly, used only in __main__, not in code implementation)
+from sklearn import random_projection
+from sklearn.datasets import load_iris, fetch_openml
+from sklearn.random_projection import johnson_lindenstrauss_min_dim
+
+###iris dataset setup
+iris = load_iris()
+#y = iris.target     #target labels (0, 1, 2) are stored separately (5th column, 3 species in total)
+iris_sample = iris.data       #get a 2D array from iris (150 rows x 4 columns)
+
 
 def gen_gauss_matrix(original_dim, target_dim, random_state=None):
     #gaussiann distribution's spread equation (for gaussian random projection)
@@ -52,4 +64,19 @@ def random_projection_funct(X, target_dim, random_state=None):
     random_matrix = gen_gauss_matrix(original_dim, target_dim, random_state=random_state)   #generating R matrix
     x_projected = matr_mult(X, random_matrix)
 
-    return x_projected      #return the result of multiplication (n_samples, o_dim) -> (n_samples, t_dim)
+    return x_projected          #return the result of multiplication (n_samples, o_dim) -> (n_samples, t_dim)
+
+if __name__ == "__main__":      #issued on direct execution
+
+    target_dim_iris = 1
+    rand_state = 42
+
+    projected_data = random_projection_funct(iris_sample, target_dim=target_dim_iris, random_state=rand_state)
+    print("\n--- Projected Data ---")
+    for row in projected_data:
+            print([round(v, 5) for v in row])
+
+    sklearn_result = random_projection.GaussianRandomProjection(n_components=target_dim_iris,
+                                                                  random_state=rand_state).fit_transform(iris_sample)
+    print("\n--- Scikit-Learn Result ---")
+    print(np.round(sklearn_result, 5))
