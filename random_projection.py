@@ -97,3 +97,27 @@ if __name__ == "__main__":      #issued on direct execution
                                                                   random_state=rand_state).fit_transform(mnist_sample)
     print(np.round(sklearn_result_M[:10], 5))
     print('\n')
+
+    print("#---Timing comparison ---#\n")
+    import timeit
+
+    t1 = timeit.timeit("random_projection_funct(iris_sample, target_dim=target_dim_iris, random_state=rand_state)",
+                        globals=globals(), number=10000)
+    print(f"Manual implementation (Iris): {t1} [s]")
+
+    t2 = timeit.timeit("random_projection.GaussianRandomProjection(n_components=target_dim_iris, random_state=rand_state).fit_transform(iris_sample)",
+                        globals=globals(), number=10000)
+    print(f"Scikit library (Iris): {t2} [s]")
+
+    print(f"Time difference: {t1 - t2} [s]")      #by how much [s] does coded version lag behind the library
+    print("\n-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-\n")
+
+    t3 = timeit.timeit("random_projection_funct(mnist_sample, target_dim=target_dim_mnist, random_state=rand_state)",
+                        globals=globals(), number=10)
+    print(f"Manual implementation (MNIST): {t3} [s]")
+
+    t4 = timeit.timeit("random_projection.GaussianRandomProjection(n_components=target_dim_mnist, random_state=rand_state).fit_transform(mnist_sample)",
+                        globals=globals(), number=10)
+    print(f"Scikit library (MNIST): {t4} [s]")
+
+    print(f"Time difference: {t3 - t4} [s]")
