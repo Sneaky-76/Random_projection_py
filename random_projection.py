@@ -7,6 +7,7 @@ class RandomProjection:
         self.dataset = dataset
         self.target_dim = target_dim
         self.rand_state = rand_state
+
     def gen_gauss_matrix(self, original_dim, target_dim, random_state=None):
         scale = 1.0 / np.sqrt(target_dim)
         rng = np.random.RandomState(random_state)
@@ -17,20 +18,11 @@ class RandomProjection:
         return matrix
 
     def matr_mult(self, X, R):
-        n_samples = len(X)              #get the number of rows (data points, 150 for iris)
-        original_dim = len(X[0])        #columns of X (o_dim)
-        target_dim = len(R[0])          #columns of R (t_dim)
+        arr_x = np.asarray(X, dtype=np.float64)     #32 = 2^7, while mnist pixels are 0-255, so 2^8 (float64)
+        arr_r = np.asarray(R, dtype=np.float64)     #those contain both dims (shape and ndim [rows]) and strides, so A[i][j]
+        result = np.atleast_2d(arr_x @ arr_r)
 
-        result = [[0.0 for _ in range(target_dim)] for _ in range(n_samples)]   #2D array for results
-
-        for i in range(n_samples):
-            for j in range(target_dim):
-                total = 0.0                     #to reset every 2D array cell (previous one got 'result' assigned)
-                for k in range(original_dim):
-                    total += X[i][k] * R[k][j]  #multiplication + accumulation for result
-                result[i][j] = total
-
-        return result
+        return result.tolist()
 
     def random_projection_funct(self, X, target_dim, random_state=None):
         if isinstance(X, np.ndarray):
