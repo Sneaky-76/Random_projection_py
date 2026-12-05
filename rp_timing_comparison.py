@@ -1,6 +1,5 @@
 import rp_main
 
-rp_main.main()  #needs to be ran again, cause of the __name__ boundary
 c = "rp_main."  #stands for "command". easy to fix if done that way (as the prefix is necessary in this scenario)
 
 print("#---------------------- Timing comparison ----------------------#\n")
