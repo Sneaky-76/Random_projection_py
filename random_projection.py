@@ -1,14 +1,5 @@
 import numpy as np
 
-###iris dataset setup
-# iris = load_iris()
-# iris_sample = iris.data       #get a 2D array from iris (150 rows x 4 columns)
-#
-# ###mnist dataset setup
-# mnist = fetch_openml("mnist_784", version=1, as_frame=False, parser="liac-arff")
-# mnist_dataset = (mnist.data.astype(np.float64)) / 255.0
-# mnist_sample = mnist_dataset[:784]  #getting the first n rows (to not get all 70k rows, rather 784x784)
-
 ################# Actual script implementation #################
 
 class RandomProjection:
@@ -43,13 +34,13 @@ class RandomProjection:
 
     def random_projection_funct(self, X, target_dim, random_state=None):
         if isinstance(X, np.ndarray):
-            X = X.tolist()  #since its an np object, we also group using np-specific methods
+            X = X.tolist()      #since its an np object, we also group using np-specific methods
 
         if len(X) > 0 and not isinstance(X[0], (list, tuple)):
-            X = [X]         #wrap it like a 2D list if not done already
+            X = [X]             #wrap it like a 2D list if not done already
 
         original_dim = len(X[0])
         random_matrix = self.gen_gauss_matrix(original_dim, target_dim, random_state=random_state)
         x_projected = self.matr_mult(X, random_matrix)
 
-        return x_projected  #return the result of multiplication (n_samples, o_dim) -> (n_samples, t_dim)
+        return x_projected      #return the result of multiplication (n_samples, o_dim) -> (n_samples, t_dim)
