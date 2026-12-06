@@ -28,3 +28,29 @@ t4 = timeit.timeit(f"{c}random_projection.GaussianRandomProjection(n_components=
 print(f"Scikit library (MNIST): {t4} [s]")
 
 print(f"Time difference: {t3 - t4} [s]")
+
+import matplotlib.pyplot as plt
+
+labels = ["Iris (10000 runs)", "MNIST (10 runs)"]
+manual_times = [t1, t3]
+sklearn_times = [t2, t4]
+x_pos = rp_main.np.arange(len(labels))
+bar_width = 0.35
+
+fig, ax = plt.subplots(figsize=(8, 5))
+bars_manual = ax.bar(x_pos - bar_width / 2, manual_times, bar_width, label="Manual")
+bars_sklearn = ax.bar(x_pos + bar_width / 2, sklearn_times, bar_width, label="Scikit-learn")
+
+ax.set_xticks(x_pos)
+ax.set_xticklabels(labels)
+ax.set_ylabel("Execution Time [s]")
+ax.set_title("Random Projection Execution Time Comparison")
+ax.legend()
+ax.grid(True, axis="y", alpha=0.3)
+
+for bar in list(bars_manual) + list(bars_sklearn):
+    height = bar.get_height()
+    ax.text(bar.get_x() + bar.get_width() / 2, height, f"{height:.3f}s", ha="center", va="bottom", fontsize=9)
+
+plt.tight_layout()
+plt.show()
