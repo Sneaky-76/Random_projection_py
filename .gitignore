@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local dataset caches and temporary runners
+*.npz
+run_local.py
+
+# Local editor and backup files
+.vscode/
+*~
+
+
+
+
